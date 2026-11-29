@@ -256,7 +256,7 @@ To be completed (v0.2).
 
 ## 13. Cost estimate and business case
 
-> Prices checked on 2026-11-29 (Canada Central, CAD, list prices) — sources: Microsoft Fabric pricing page, Power BI pricing page. Estimate, not a quote.
+> Prices checked on 2026-11-29 (Canada Central, CAD, list prices) — sources: Microsoft Fabric pricing page, Power BI pricing page. All costs expressed in CAD. Estimate, not a quote.
 
 ### 13.1 Cost basis
 
@@ -296,5 +296,48 @@ To be completed (v0.2).
 
 *One-off costs: implementation 180,000 (fixed-price quote, fictitious) + training 10,000. Not included in the annual run cost (see the 3-year TCO in 13.3).*
 
-- **Range (option B):** 51,700 – 75,700 per year. Low: Pro licenses already included in the Microsoft agreement (−12,312). High: capacity resized to F16 reserved (+11,702)
-- **Confidence:** medium, because F8 sizing is not yet validated (M6) and Pro licensing in the current Microsoft agreement is unknown. Prices are list prices checked on 2026-11-29 and may change, review before any budget commitment
+**Range (option B):** 51,700 – 75,700 per year. Low: Pro licenses already included in the Microsoft agreement (−12,312). High: capacity resized to F16 reserved (+11,702)
+
+**Confidence:** medium, because F8 sizing is not yet validated (M6) and Pro licensing in the current Microsoft agreement is unknown. Prices are list prices checked on 2026-11-29 and may change, review before any budget commitment
+
+### 13.3 Business case (one page)
+
+**Problem or opportunity:** Management has no consolidated view of sales and supply performance. Each day, 40 store managers compile the previous day's figures by hand (till exports + Excel), and 4 supply planners reconcile ERP stock with sales every week. The current reporting module (10,000 per year) produces no shared, trusted figures.
+
+**Options:**
+- Status quo (Excel reports)
+- Option B: Fabric F8 reserved + Power BI Pro (cheapest option in 13.2, options A and C rejected, see ADR-XXX)
+
+**Costs (3-year TCO):** 382,104 = one-off costs 190,000 (implementation 180,000 + training 10,000) + 3 × annual run cost 64,035 (13.2, option B)
+
+**Quantified benefits (per year):** 192,400
+- Store managers: 40 × 0.25 h × 360 days × 40 $/h = 144,000
+- Supply planners: 4 × 4 h × 48 weeks × 50 $/h = 38,400
+- Retired reporting module: 10,000
+
+**ROI (3 years) and payback period:**
+- ROI = (3 × 192,400 − 382,104) ÷ 382,104 ≈ **51%**
+- Payback = 190,000 ÷ (192,400 − 64,035) ≈ **1.5 years (about 18 months)**
+
+**Unquantified benefits:**
+- Fewer lost sales through better stock-out tracking (no validated figure from finance)
+- A single trusted version of the figures for managers and directors
+- Governed access to personal data (Law 25)
+- A platform reusable for further use cases
+
+**Main risks:**
+- Saved hours are only a real gain if the time is reallocated. At 50% of hours actually reallocated, payback rises to about 5 years and the 3-year ROI drops to about −20%. This is the main sensitivity of the case
+- F8 sizing is not validated (pilot only, M6). A move to F16 would add about 11,700 per year (13.2 range)
+- Existing Pro licenses are unknown. If already included in the Microsoft agreement, the annual cost drops by 12,312
+- See the risk register (section 11) for the gateway hosted by the client's IT (Q3) and the CRM protocol
+
+**Recommendation:** **Go** for option B, with the capacity on pay-as-you-go for the first 3 months until F8 sizing is confirmed, then a 1-year reservation (extra cost about 2,000)
+
+**Confidence:** **medium**, because costs are well bounded but benefits rely on time reallocation that the business must commit to.
+
+**Success indicators (measured after go-live):**
+- Q3 met: data available on time on at least 98% of business days (section 10)
+- Store managers' daily compilation time: from 15 min to under 2 min, measured by a survey at 3 and 6 months
+- Supply planners' weekly reconciliation time: from 4 h to under 1 h
+- Adoption: at least 45 of the 49 readers open the reports each month (usage metrics)
+- Legacy reporting module retired within 6 months of go-live
