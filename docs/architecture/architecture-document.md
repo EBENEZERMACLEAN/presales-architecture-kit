@@ -25,7 +25,7 @@
 
 | # | Priority | Quality goal | Motivation | Target |
 |---|---|---|---|---|
-| QG1 | 1 | Data freshness | Store managers review the previous day's results before opening | Previous day's data available before 8:00 am ET on 95% of store opening days (QR3, QR4) |
+| QG1 | 1 | Data freshness | Store managers review the previous day's results before opening | Previous day's data available before 8:00 am ET on 98% of store opening days (QR3, QR4) |
 | QG2 | 2 | Report responsiveness | Store managers have only a few minutes to check their report before opening | • Page fully rendered within 3 s, 98% of loads (QR1)<br>• Visuals refreshed within 3 s after a filter change, 98% of interactions (QR2) |
 | QG3 | 3 | Personal data confidentiality | Loyalty program data is personal information protected under Québec's Law 25 | • 0 direct identifiers visible outside the authorized roles (QR7)<br>• 100% of loyalty data reads logged (QR8)<br>• 100% of exposure incidents handled and recorded (QR9) |
 | QG4 | 4 | Mobile usability | Most store managers check their report on their mobile phone | • 100% of KPIs visible on a mobile phone screen without horizontal scrolling (QR5)<br>• 100% of filters usable by touch (QR6) |
@@ -47,14 +47,14 @@
 
 ## 2. Constraints
 
-| Constraint | Type | Consequence for the architecture |
-|---|---|---|
-| Loyalty program data is personal information under Québec's Law 25 | Regulatory | Direct identifiers restricted to authorized roles, all loyalty data reads logged, incident register and notification process in place (QR7 to QR9) |
-| All data hosted in Canada | Organizational | Fabric capacity and storage deployed in a Canadian region, and no service that stores data outside Canada |
-| Microsoft Fabric is the only data platform (existing Microsoft contract) | Technical | All components (ingestion, storage, transformation, reports) built with Fabric items |
-| Annual Fabric capacity budget, capped by the organization (amount to be confirmed) | Organizational | Capacity size chosen to fit the budget, with usage and cost monitored (QR11) |
-| Data team of 3 people, proficient in SQL and Power BI, with no Spark experience | Organizational | SQL-based Fabric items favored over Spark notebooks to keep the platform maintainable by the team (see ADR-001, v0.2) |
-| ERP (SQL Server) hosted on premises, reachable only from the client's network | Technical | ERP data cannot be reached directly from Fabric: a gateway inside the client's network or a private network link is required. Needs to be hosted and maintained by the client (Section 5) |
+| # | Constraint | Type | Consequence for the architecture |
+|---|---|---|---|
+| C1 | Loyalty program data is personal information under Québec's Law 25 | Regulatory | Direct identifiers restricted to authorized roles, all loyalty data reads logged, incident register and notification process in place (QR7 to QR9) |
+| C2 | All data hosted in Canada | Organizational | Fabric capacity and storage deployed in a Canadian region, and no service that stores data outside Canada |
+| C3 | Microsoft Fabric is the only data platform (existing Microsoft contract) | Technical | All components (ingestion, storage, transformation, reports) built with Fabric items |
+| C4 | Annual Fabric capacity budget, capped by the organization (amount to be confirmed) | Organizational | Capacity size chosen to fit the budget, with usage and cost monitored (QR11) |
+| C5 | Data team of 3 people, proficient in SQL and Power BI, with no Spark experience | Organizational | SQL-based Fabric items favored over Spark notebooks to keep the platform maintainable by the team (see ADR-001, v0.2) |
+| C6 | ERP (SQL Server) hosted on premises, reachable only from the client's network | Technical | ERP data cannot be reached directly from Fabric: a gateway inside the client's network or a private network link is required. Needs to be hosted and maintained by the client (Section 5) |
 
 ## 3. Context and scope
 
@@ -210,7 +210,7 @@ To be completed in a later version.
 To be completed in a later version.
 
 ## 8. Crosscutting concepts
-### Data classification
+### 8.1 Data classification
 
 | Level | Definition | Examples (Client Démo) |
 |---|---|---|
@@ -221,9 +221,27 @@ To be completed in a later version.
 
 A container is classified at the highest level of the data it stores, processes or transfers
 
+### 8.2 Security enforcement
+
+Each access rule is enforced at one defined point. A rule is never left to a layer that does not apply it, and SQL row-level security is never defined on a table read by a Direct Lake semantic model (it would force a fallback to DirectQuery, or be ignored by Direct Lake on OneLake).
+
+| Control | Rule | Enforced in | Applies to |
+|---|---|---|---|
+| Access to layers | Bronze and silver restricted to the data team, gold readable by analysts | Fabric workspace roles (one workspace per layer) | All users |
+| Direct identifiers | Identifiers kept in silver, visible only to the restricted role named in P2. Gold holds pseudonymized keys only | Silver workspace and warehouse permissions | Data team, restricted role |
+| Report rows | Each store manager sees only their store, directors see all stores | Power BI semantic model, dynamic RLS on `USERPRINCIPALNAME()`, fixed identity connection | Report readers |
+| SQL access to gold | Read access granted on gold schemas or views only, never on silver | Warehouse permissions (GRANT) | Analysts |
+| SQL rows (if required) | Same rule as report rows | Secure views over gold tables, never RLS on the tables themselves | Analysts querying in SQL |
+| Security mapping | One table (links each user to its authorized stores) feeds both the semantic model RLS and the secure views | Gold warehouse. The nightly pipeline reads Entra ID group membership (one group per store, one per cross-store role, maintained by Infrastructure) through Microsoft Graph into bronze, then a stored procedure rebuilds the table | — |
+
+See P2 (section 4) and QR7 (section 10) for the rule itself.
+
 ## 9. Architecture decisions
 
-To be completed (ADR log, v0.2).
+| ADR | Decision | Status |
+|---|---|---|
+| [ADR-001](adr/ADR-001-transformation-engine.md) | Transformation engine for the silver and gold layers | Accepted |
+| [ADR-002](adr/ADR-002-capacity-and-licensing.md) | Capacity size and Power BI licensing model | Proposed |
 
 
 ## 10. Quality requirements
@@ -232,7 +250,7 @@ To be completed (ADR log, v0.2).
 |---|---|---|---|---|
 | QR1 | Performance efficiency | A user opens a report page on a mobile phone or desktop, for any period up to 36 months, with up to 55 concurrent users | All visuals on the page rendered within 3 s (from page open to last visual rendered) for 98% of page loads over each month | Report performance telemetry before each report release and usage telemetry (page load duration per view) |
 | QR2 | Performance efficiency | A user changes a filter on a report page, under the same conditions as QR1 | All visuals refreshed within 3 s (from filter selection to last visual refreshed) for 98% of filter changes over each month | Report performance telemetry before each report release and monthly scripted performance test log |
-| QR3 | Reliability | On a store opening day, the nightly load brings in the previous day's sales and stock data | Previous day's data loaded in store reports before 8:00 am ET for all in-scope stores on 95% of store opening days over each quarter | Nightly load log (one row per run and store: start/end time, latest business date, rows received vs expected) |
+| QR3 | Reliability | On a store opening day, the nightly load brings in the previous day's sales and stock data | Previous day's data loaded in store reports before 8:00 am ET for all in-scope stores on 98% of store opening days over each quarter | Nightly load log (one row per run and store: start/end time, latest business date, rows received vs expected) |
 | QR4 | Operational excellence | The nightly load fails, or has not completed by 7:00 am ET | Data team - operations alerted within 15 min for 100% of cases | Nightly load log vs Alert history |
 | QR5 | Usability | A store manager opens the daily report on a mobile phone (375 px wide screen) | 100% of KPIs readable (≥ 9 px) without horizontal scrolling or zooming, vertical scrolling allowed | Mobile layout test checklist on a 375 px screen at each report release |
 | QR6 | Usability | A store manager changes the store and date filters on the mobile report | • 100% of filters meet the minimum touch target size (44 × 44 px)<br>• Store and date changed in ≤ 3 taps from anywhere on the report | Mobile layout test checklist (target sizes and tap count), at each report release |
@@ -329,14 +347,14 @@ To be completed (v0.2).
 - Saved hours are only a real gain if the time is reallocated. At 50% of hours actually reallocated, payback rises to about 5 years and the 3-year ROI drops to about −20%. This is the main sensitivity of the case
 - F8 sizing is not validated (pilot only, M6). A move to F16 would add about 11,700 per year (13.2 range)
 - Existing Pro licenses are unknown. If already included in the Microsoft agreement, the annual cost drops by 12,312
-- See the risk register (section 11) for the gateway hosted by the client's IT (Q3) and the CRM protocol
+- See the risk register (section 11) for the gateway hosted by the client's IT (QR3) and the CRM protocol
 
 **Recommendation:** **Go** for option B, with the capacity on pay-as-you-go for the first 3 months until F8 sizing is confirmed, then a 1-year reservation (extra cost about 2,000)
 
 **Confidence:** **medium**, because costs are well bounded but benefits rely on time reallocation that the business must commit to.
 
 **Success indicators (measured after go-live):**
-- Q3 met: data available on time on at least 98% of business days (section 10)
+- QR3 met: data available on time on at least 98% of store opening days (section 10)
 - Store managers' daily compilation time: from 15 min to under 2 min, measured by a survey at 3 and 6 months
 - Supply planners' weekly reconciliation time: from 4 h to under 1 h
 - Adoption: at least 45 of the 49 readers open the reports each month (usage metrics)
