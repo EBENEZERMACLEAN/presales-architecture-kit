@@ -23,36 +23,36 @@
 
 ### 1.2 Quality goals
 
-| Priority | Quality goal | Motivation | Target |
-|---|---|---|---|
-| 1 | Data freshness | Store managers review the previous day's results before opening | Previous day's data available before 8:00 am ET on 95% of store opening days (Q3, Q4) |
-| 2 | Report responsiveness | Store managers have only a few minutes to check their report before opening | • Page fully rendered within 3 s, 98% of loads (Q1)<br>• Visuals refreshed within 3 s after a filter change, 98% of interactions (Q2) |
-| 3 | Personal data confidentiality | Loyalty program data is personal information protected under Québec's Law 25 | • 0 direct identifiers visible outside the authorized roles (Q7)<br>• 100% of loyalty data reads logged (Q8)<br>• 100% of exposure incidents handled and recorded (Q9) |
-| 4 | Mobile usability | Most store managers check their report on their mobile phone | • 100% of KPIs visible on a mobile phone screen without horizontal scrolling (Q5)<br>• 100% of filters usable by touch (Q6) |
-| 5 | Historical data completeness | Directors and analysts compare sales trends year over year | • 100% of days from the last 36 months available (Q10)<br>• 36-month reports rendered within 3 s, 98% of loads (Q1) |
-| 6 | Cost efficiency | The platform runs on an annual Fabric capacity budget capped by the organization | • Monthly Fabric cost within the monthly share of the approved annual budget, 12 months out of 12 (Q11)<br>• Alert sent when cost reaches 80% of that monthly share (Q11) |
+| # | Priority | Quality goal | Motivation | Target |
+|---|---|---|---|---|
+| QG1 | 1 | Data freshness | Store managers review the previous day's results before opening | Previous day's data available before 8:00 am ET on 95% of store opening days (QR3, QR4) |
+| QG2 | 2 | Report responsiveness | Store managers have only a few minutes to check their report before opening | • Page fully rendered within 3 s, 98% of loads (QR1)<br>• Visuals refreshed within 3 s after a filter change, 98% of interactions (QR2) |
+| QG3 | 3 | Personal data confidentiality | Loyalty program data is personal information protected under Québec's Law 25 | • 0 direct identifiers visible outside the authorized roles (QR7)<br>• 100% of loyalty data reads logged (QR8)<br>• 100% of exposure incidents handled and recorded (QR9) |
+| QG4 | 4 | Mobile usability | Most store managers check their report on their mobile phone | • 100% of KPIs visible on a mobile phone screen without horizontal scrolling (QR5)<br>• 100% of filters usable by touch (QR6) |
+| QG5 | 5 | Historical data completeness | Directors and analysts compare sales trends year over year | • 100% of days from the last 36 months available (QR10)<br>• 36-month reports rendered within 3 s, 98% of loads (QR1) |
+| QG6 | 6 | Cost efficiency | The platform runs on an annual Fabric capacity budget capped by the organization | • Monthly Fabric cost within the monthly share of the approved annual budget, 12 months out of 12 (QR11)<br>• Alert sent when cost reaches 80% of that monthly share (QR11) |
 
 ### 1.3 Stakeholders
 
 | Stakeholder | Main concern | Answered by |
 |---|---|---|
-| Directors | Compare sales trends and replenishment efficiency year over year | 5 |
-| Privacy officer | Keep loyalty data compliant with Law 25 and be alerted of any exposure | 3 |
-| Analysts | Query sales history, including loyalty data, for analysis | 3, 5 |
-| Store managers | See results from the previous day on their mobile phone before opening | 1, 2, 4 |
-| Replenishment team | Review the previous day's stock levels and open purchase orders by store and product to prevent stock-outs | 1, 2 |
-| Data team – implementation | Clear requirements and architecture decisions to build the pipelines, model and reports | 1, 2, 3, 4, 5 |
-| Data team – operations | Run and monitor the nightly load, capacity usage and access logs, and be alerted when something fails | 1, 3, 6 |
-| Budget owner | Keep the platform within the approved Fabric budget | 6 |
+| Directors | Compare sales trends and replenishment efficiency year over year | QG5 |
+| Privacy officer | Keep loyalty data compliant with Law 25 and be alerted of any exposure | QG3 |
+| Analysts | Query sales history, including loyalty data, for analysis | QG3, QG5 |
+| Store managers | See results from the previous day on their mobile phone before opening | QG1, QG2, QG4 |
+| Replenishment team | Review the previous day's stock levels and open purchase orders by store and product to prevent stock-outs | QG1, QG2 |
+| Data team – implementation | Clear requirements and architecture decisions to build the pipelines, model and reports | QG1, QG2, QG3, QG4, QG5 |
+| Data team – operations | Run and monitor the nightly load, capacity usage and access logs, and be alerted when something fails | QG1, QG3, QG6 |
+| Budget owner | Keep the platform within the approved Fabric budget | QG6 |
 
 ## 2. Constraints
 
 | Constraint | Type | Consequence for the architecture |
 |---|---|---|
-| Loyalty program data is personal information under Québec's Law 25 | Regulatory | Direct identifiers restricted to authorized roles, all loyalty data reads logged, incident register and notification process in place (Q7 to Q9) |
+| Loyalty program data is personal information under Québec's Law 25 | Regulatory | Direct identifiers restricted to authorized roles, all loyalty data reads logged, incident register and notification process in place (QR7 to QR9) |
 | All data hosted in Canada | Organizational | Fabric capacity and storage deployed in a Canadian region, and no service that stores data outside Canada |
 | Microsoft Fabric is the only data platform (existing Microsoft contract) | Technical | All components (ingestion, storage, transformation, reports) built with Fabric items |
-| Annual Fabric capacity budget, capped by the organization (amount to be confirmed) | Organizational | Capacity size chosen to fit the budget, with usage and cost monitored (Q11) |
+| Annual Fabric capacity budget, capped by the organization (amount to be confirmed) | Organizational | Capacity size chosen to fit the budget, with usage and cost monitored (QR11) |
 | Data team of 3 people, proficient in SQL and Power BI, with no Spark experience | Organizational | SQL-based Fabric items favored over Spark notebooks to keep the platform maintainable by the team (see ADR-001, v0.2) |
 | ERP (SQL Server) hosted on premises, reachable only from the client's network | Technical | ERP data cannot be reached directly from Fabric: a gateway inside the client's network or a private network link is required. Needs to be hosted and maintained by the client (Section 5) |
 
@@ -110,7 +110,7 @@ Assumptions: loyalty member data comes from an existing CRM (access protocol to 
 
 #### P2 — Least privilege
 **Statement:** Users and services can only access the data their tasks require.<br>
-**Rationale:** Law 25 requires that personal information be accessible only to those who need it for their duties (Section 2). Limiting access also contains the damage if an account or service is compromised. For example, analysts see loyalty behaviour, not member identities (Q7).<br>
+**Rationale:** Law 25 requires that personal information be accessible only to those who need it for their duties (Section 2). Limiting access also contains the damage if an account or service is compromised. For example, analysts see loyalty behaviour, not member identities (QR7).<br>
 **Implications:**
 - Access is granted by role, through groups managed by the client, never to individual accounts
 - Direct identifiers are hidden from roles that do not need them. Hidden identifiers do not make data anonymous
@@ -118,7 +118,7 @@ Assumptions: loyalty member data comes from an existing CRM (access protocol to 
 
 #### P3 — Every data flow is automated and monitored
 **Statement:** Every data flow runs without manual steps, and its failures or delays are detected and reported automatically.<br>
-**Rationale:** Store reports must be ready before 8:00 am ET on store opening days (Q3), operations must be alerted within 15 min of a failure or delay (Q4), and the last 36 months of history must stay complete (Q10).<br>
+**Rationale:** Store reports must be ready before 8:00 am ET on store opening days (QR3), operations must be alerted within 15 min of a failure or delay (QR4), and the last 36 months of history must stay complete (QR10).<br>
 **Implications:**
 - No manual load or fix in production
 - Each run writes an entry in the load log (start, end, status, rows received)
@@ -155,7 +155,7 @@ flowchart LR
     silver["Cleaned data store<br/>[Container: Fabric Data Warehouse, silver schema]<br/>Deduplicated, standardized, validated data"]
     gold["Curated data store<br/>[Container: Fabric Data Warehouse, gold schema]<br/>Star schema for end-user consumption"]
     semantic["Semantic model<br/>[Container: Power BI semantic model, Direct Lake]<br/>Single definition of every KPI"]
-    reports["Reports and app<br/>[Container: Power BI report and app]<br/>Daily store report, weekly executive view, stock-outs"]
+    reports["Reports and app<br/>[Container: Power BI report and app]<br/>Daily store report, weekly sales report, daily stocks and purchasing report"]
   end
 
   pipeline -- "Reads daily export<br/>[SFTP, CSV]" --> pos
@@ -165,7 +165,7 @@ flowchart LR
   pipeline -- "Reads loyalty members<br/>[Protocol to confirm]" --> crm
   pipeline -- "Reads promotions<br/>[SharePoint, XLSX]" --> xlsx
   pipeline -- "Writes raw tables<br/>[OneLake, Delta]" --> bronze
-  pipeline -- "Runs after ingestion<br/>[Pipeline stored<br>procedure activity]" --> transform
+  pipeline -- "Runs after ingestion<br/>[Stored procedure]" --> transform
   transform -- "Reads raw tables<br/>[SQL endpoint, T-SQL]" --> bronze
   transform -- "Writes cleaned tables<br/>[T-SQL]" --> silver
   transform -- "Writes curated tables<br/>[T-SQL]" --> gold
@@ -210,8 +210,6 @@ To be completed in a later version.
 To be completed in a later version.
 
 ## 8. Crosscutting concepts
-
-To be completed in a later version.
 ### Data classification
 
 | Level | Definition | Examples (Client Démo) |
@@ -232,14 +230,17 @@ To be completed (ADR log, v0.2).
 
 | # | Pillar | Scenario | Measure | Measured by |
 |---|---|---|---|---|
-| Q1 | Performance efficiency | A user opens a report page on a mobile phone or desktop, for any period up to 36 months, with up to 55 concurrent users | All visuals on the page rendered within 3 s (from page open to last visual rendered) for 98% of page loads over each month | Report performance telemetry before each report release and usage telemetry (page load duration per view) |
-| Q2 | Performance efficiency | A user changes a filter on a report page, under the same conditions as Q1 | All visuals refreshed within 3 s (from filter selection to last visual refreshed) for 98% of filter changes over each month | Report performance telemetry before each report release and monthly scripted performance test log |
-| Q3 | Reliability | On a store opening day, the nightly load brings in the previous day's sales and stock data | Previous day's data loaded in store reports before 8:00 am ET for all in-scope stores on 95% of store opening days over each quarter | Nightly load log (one row per run and store: start/end time, latest business date, rows received vs expected) |
-| Q4 | Operational excellence | The nightly load fails, or has not completed by 7:00 am ET | Data team - operations alerted within 15 min for 100% of cases | Nightly load log vs Alert history |
-| Q5 | Usability | A store manager opens the daily report on a mobile phone (375 px wide screen) | 100% of KPIs readable (≥ 9 px) without horizontal scrolling or zooming, vertical scrolling allowed | Mobile layout test checklist on a 375 px screen at each report release |
-| Q6 | Usability | A store manager changes the store and date filters on the mobile report | • 100% of filters meet the minimum touch target size (44 × 44 px)<br>• Store and date changed in ≤ 3 taps from anywhere on the report | Mobile layout test checklist (target sizes and tap count), at each report release |
-| Q7 | Security | A store manager or director queries or exports sales that include loyalty purchases | 0 direct identifiers (name, email, phone, loyalty card number) returned outside the Admin role | Access test log (one query and one export test per role) at each release |
-| Q8 | Security | Any user or process reads the loyalty tables | 100% of reads logged with user and timestamp. Logs kept 12 months | Audit log
+| QR1 | Performance efficiency | A user opens a report page on a mobile phone or desktop, for any period up to 36 months, with up to 55 concurrent users | All visuals on the page rendered within 3 s (from page open to last visual rendered) for 98% of page loads over each month | Report performance telemetry before each report release and usage telemetry (page load duration per view) |
+| QR2 | Performance efficiency | A user changes a filter on a report page, under the same conditions as QR1 | All visuals refreshed within 3 s (from filter selection to last visual refreshed) for 98% of filter changes over each month | Report performance telemetry before each report release and monthly scripted performance test log |
+| QR3 | Reliability | On a store opening day, the nightly load brings in the previous day's sales and stock data | Previous day's data loaded in store reports before 8:00 am ET for all in-scope stores on 95% of store opening days over each quarter | Nightly load log (one row per run and store: start/end time, latest business date, rows received vs expected) |
+| QR4 | Operational excellence | The nightly load fails, or has not completed by 7:00 am ET | Data team - operations alerted within 15 min for 100% of cases | Nightly load log vs Alert history |
+| QR5 | Usability | A store manager opens the daily report on a mobile phone (375 px wide screen) | 100% of KPIs readable (≥ 9 px) without horizontal scrolling or zooming, vertical scrolling allowed | Mobile layout test checklist on a 375 px screen at each report release |
+| QR6 | Usability | A store manager changes the store and date filters on the mobile report | • 100% of filters meet the minimum touch target size (44 × 44 px)<br>• Store and date changed in ≤ 3 taps from anywhere on the report | Mobile layout test checklist (target sizes and tap count), at each report release |
+| QR7 | Security | A store manager, director or analyst queries or exports sales that include loyalty purchases | 0 direct identifiers (name, email, phone, loyalty card number) returned outside the Data Team | Access test log (one query and one export test per role) at each release |
+| QR8 | Security | Any user or process reads the loyalty tables | 100% of reads logged with user and timestamp. Logs kept 12 months | Audit log
+| QR9 | Security | Direct identifiers from loyalty data are exposed outside the authorized roles (report, export or shared file) | • Privacy officer alerted within 1 h of detection<br>• Exposure removed within 4 h<br>• Security impact on the organization assessed within 24 h<br>• 100% of incidents recorded in the incident register | Incident register (detection, alert, removal and assessment timestamps) |
+| QR10 | Reliability | An analyst queries any day of the last 36 months | 100% of days present | Daily data completeness check log (business dates present vs expected over 36 months) |
+| QR11 | Cost optimization | The platform runs at its normal monthly volume | • Fabric cost within the monthly share of the approved annual budget, 12 months out of 12<br>• Alert sent when cost reaches 80% of that monthly share | Monthly cost report vs budget, and alert history |
 
 ## 11. Risks and technical debt
 
