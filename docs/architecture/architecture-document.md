@@ -96,7 +96,7 @@ flowchart LR
 
 Legend: dark blue = person · blue = system in scope · grey = external system · arrow = from the initiator to the dependency, label = intent [protocol].
 
-Assumptions: loyalty member data comes from an existing CRM (access protocol to be confirmed); the promotions file is stored on SharePoint.
+Assumptions: loyalty member data comes from an existing CRM (access protocol to be confirmed), the promotions file is stored on SharePoint.
 
 ## 4. Solution strategy
 
@@ -194,9 +194,11 @@ Legend: dark blue = person · blue = container inside the platform · grey = ext
 | Raw data store | Fabric Lakehouse, Delta tables | Keeps source data as received, with 3 years of history | Restricted |
 | Transformations | T-SQL stored procedures | Deduplicates, standardizes and validates data, then builds the star schema | Restricted |
 | Cleaned data store | Fabric Data Warehouse, silver schema | Holds validated, conformed data | Restricted |
-| Curated data store | Fabric Data Warehouse, gold schema | Star schema; members' direct identifiers excluded (P2) | Confidential |
+| Curated data store | Fabric Data Warehouse, gold schema | Star schema, members' direct identifiers excluded (P2) | Confidential |
 | Semantic model | Power BI semantic model, Direct Lake | Single definition of every KPI (P1) | Confidential |
 | Reports and app | Power BI report and app | Daily store report before opening, weekly executive view, stock-outs | Confidential |
+
+Data classification levels: Public · Internal · Confidential · Restricted — definitions in Section 8 (Data classification)
 
 ## 6. Runtime view
 
@@ -209,6 +211,16 @@ To be completed in a later version.
 ## 8. Crosscutting concepts
 
 To be completed in a later version.
+### Data classification
+
+| Level | Definition | Examples (Client Démo) |
+|---|---|---|
+| Public | Can be published without harm | Store addresses, opening hours |
+| Internal | For employees only, limited harm if disclosed | Sales and stock by store, KPIs |
+| Confidential | Restricted to named roles, business harm if disclosed | Margins, supplier costs and terms |
+| Restricted | Personal information, harm to individuals if disclosed (Law 25) | Direct identifiers of loyalty members (name, email, phone, loyalty card number) |
+
+A container is classified at the highest level of the data it stores, processes or transfers
 
 ## 9. Architecture decisions
 
@@ -225,7 +237,7 @@ To be completed (ADR log, v0.2).
 | Q4 | Operational excellence | The nightly load fails, or has not completed by 7:00 am ET | Data team - operations alerted within 15 min for 100% of cases | Nightly load log vs Alert history |
 | Q5 | Usability | A store manager opens the daily report on a mobile phone (375 px wide screen) | 100% of KPIs readable (≥ 9 px) without horizontal scrolling or zooming, vertical scrolling allowed | Mobile layout test checklist on a 375 px screen at each report release |
 | Q6 | Usability | A store manager changes the store and date filters on the mobile report | • 100% of filters meet the minimum touch target size (44 × 44 px)<br>• Store and date changed in ≤ 3 taps from anywhere on the report | Mobile layout test checklist (target sizes and tap count), at each report release |
-| Q7 | Security | A store manager or director queries or exports sales that include loyalty purchases | 0 direct identifiers (name, email, phone, loyalty card number) returned outside the Admin and Analyst roles | Access test log (one query and one export test per role) at each release |
+| Q7 | Security | A store manager or director queries or exports sales that include loyalty purchases | 0 direct identifiers (name, email, phone, loyalty card number) returned outside the Admin role | Access test log (one query and one export test per role) at each release |
 | Q8 | Security | Any user or process reads the loyalty tables | 100% of reads logged with user and timestamp. Logs kept 12 months | Audit log
 
 ## 11. Risks and technical debt
@@ -236,7 +248,7 @@ To be completed (v0.2).
 
 | Term | Definition |
 |---|---|
-| CRM | Customer relationship management system; here, the existing system that holds loyalty members' data |
+| CRM | Customer relationship management system. Here, the existing system that holds loyalty members' data |
 | Direct identifier | Data that identifies a loyalty member on its own: name, email, phone or loyalty card number |
 | Store opening day | Any day the stores are open, weekends included (assumption to be confirmed) |
 
