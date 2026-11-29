@@ -105,24 +105,25 @@ Assumptions: loyalty member data comes from an existing CRM (access protocol to 
 **Statement:** Every business KPI has one business definition and one calculation, reused by every consumer.<br>
 **Rationale:** Store reports, analysts and the future forecasting model must show the same numbers. A team of three can maintain each rule in one place only.<br>
 **Implications:**
-- A new KPI starts with its business definition in the glossary.
-- Its calculation lives in a single shared layer, never duplicated in reports or notebooks.
+- A new KPI starts with its business definition in the glossary
+- Its calculation lives in a single shared layer, never duplicated in reports or notebooks
 
 #### P2 — Least privilege
 **Statement:** Users and services can only access the data their tasks require.<br>
 **Rationale:** Law 25 requires that personal information be accessible only to those who need it for their duties (Section 2). Limiting access also contains the damage if an account or service is compromised. For example, analysts see loyalty behaviour, not member identities (Q7).<br>
 **Implications:**
-- Access is granted by role, through groups managed by the client, never to individual accounts.
-- Direct identifiers are hidden from roles that do not need them. Hidden identifiers do not make data anonymous.
-- Services run under dedicated identities with only the permissions they need.
+- Access is granted by role, through groups managed by the client, never to individual accounts
+- Direct identifiers are hidden from roles that do not need them. Hidden identifiers do not make data anonymous
+- Services run under dedicated identities with only the permissions they need
 
-#### P3 — Decisions rely on certified data
-**Statement:** Reports used for decision-making draw only on data that has been certified by its owner.<br>
-**Rationale:** Decision-makers must trust the figures they use. Certification makes clear which data is reliable and who is accountable for it.<br>
+#### P3 — Every data flow is automated and monitored
+**Statement:** Every data flow runs without manual steps, and its failures or delays are detected and reported automatically.<br>
+**Rationale:** Store reports must be ready before 8:00 am ET on store opening days (Q3), operations must be alerted within 15 min of a failure or delay (Q4), and the last 36 months of history must stay complete (Q10).<br>
 **Implications:**
-- Each certified dataset has a named data owner.
-- Certification follows explicit criteria (quality checks, documentation, validated definitions).
-- Uncertified data stays available for exploration but is clearly labelled as such.
+- No manual load or fix in production
+- Each run writes an entry in the load log (start, end, status, rows received)
+- Each flow has an alert for failure and for lateness
+- Recovery steps are documented for each flow
 
 ## 5. Building block view
 
