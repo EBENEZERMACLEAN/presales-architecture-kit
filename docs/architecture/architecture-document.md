@@ -10,7 +10,7 @@
 | Author | Ebenezer MACLEAN |
 | Last updated | 2026-11-25 |
 | Decision makers | CIO, Head of Analytics |
-| Templates | arc42 (lightweight) · C4 model · Azure Well-Architected Framework |
+| Templates | arc42 (lightweight) • C4 model • Azure Well-Architected Framework |
 
 ## 1. Introduction and goals
 
@@ -94,7 +94,7 @@ flowchart LR
   class pos,erp,ols,crm,xlsx external
 ~~~
 
-Legend: dark blue = person · blue = system in scope · grey = external system · arrow = from the initiator to the dependency, label = intent [protocol].
+Legend: dark blue = person • blue = system in scope • grey = external system • arrow = from the initiator to the dependency, label = intent [protocol].
 
 Assumptions: loyalty member data comes from an existing CRM (access protocol to be confirmed), the promotions file is stored on SharePoint.
 
@@ -113,7 +113,7 @@ Assumptions: loyalty member data comes from an existing CRM (access protocol to 
 **Rationale:** Law 25 requires that personal information be accessible only to those who need it for their duties (Section 2). Limiting access also contains the damage if an account or service is compromised. For example, analysts see loyalty behaviour, not member identities (QR7).<br>
 **Implications:**
 - Access is granted by role, through groups managed by the client, never to individual accounts
-- Direct identifiers are hidden from roles that do not need them. Hidden identifiers do not make data anonymous
+- Direct identifiers are hidden from roles that do not need them (includes all analyticl users).
 - Services run under dedicated identities with only the permissions they need
 
 #### P3 — Every data flow is automated and monitored
@@ -187,7 +187,7 @@ flowchart LR
   class gateway infra
 ~~~
 
-Legend: dark blue = person · blue = container inside the platform · grey = external system · dashed white = infrastructure operated by client IT · arrow = from the initiator to the dependency, label = intent [protocol].
+Legend: dark blue = person • blue = container inside the platform • grey = external system • dashed white = infrastructure operated by client IT • arrow = from the initiator to the dependency, label = intent [protocol].
 
 | Container | Technology | Responsibility | Data classification |
 |---|---|---|---|
@@ -199,7 +199,7 @@ Legend: dark blue = person · blue = container inside the platform · grey = ext
 | Semantic model | Power BI semantic model, Direct Lake | Single definition of every KPI (P1) | Confidential |
 | Reports and app | Power BI report and app | Daily store report before opening, weekly executive view, stock-outs | Confidential |
 
-Data classification levels: Public · Internal · Confidential · Restricted — definitions in Section 8 (Data classification)
+Data classification levels: Public • Internal • Confidential • Restricted — definitions in Section 8 (Data classification)
 
 ## 6. Runtime view
 
@@ -256,4 +256,45 @@ To be completed (v0.2).
 
 ## 13. Cost estimate and business case
 
-To be completed (v0.2).
+> Prices checked on 2026-11-29 (Canada Central, CAD, list prices) — sources: Microsoft Fabric pricing page, Power BI pricing page. Estimate, not a quote.
+
+### 13.1 Cost basis
+
+#### 13.1.1 Cost drivers and assumptions
+
+| Driver | Value | Source / assumption |
+|---|---|---|
+| Report readers | 49 | Case: 40 store managers, 5 directors, 4 supply planners |
+| Authors | 5 | Case: 3 data team + 2 analysts publishing their own reports |
+| Capacity size | F8 | Pilot sizing (fictitious), to be revalidated in M6 with Capacity Metrics |
+| Capacity hours per month | 730 | Case: capacity runs 24/7 (nightly load, daytime reports), no pause |
+| OneLake storage | 50 GB | Case: estimate for 3 years of history |
+| Existing Power BI Pro licenses | 0 | Assumption: not included in current Microsoft agreement (unknown, to confirm with client) |
+
+#### 13.1.2 Unit prices
+
+| Item | Unit price | Unit | Source |
+|---|---|---|---|
+| F8 capacity, pay-as-you-go | 2.247 | per hour (8 CU × 0.2809) | Microsoft Fabric pricing page |
+| F8 capacity, 1-year reservation | 975.139 | per month | Microsoft Fabric pricing page |
+| F64 capacity, 1-year reservation | 7,801.107 | per month | Microsoft Fabric pricing page |
+| OneLake storage, hot tier | 0.0351 | per GB per month | Microsoft Fabric pricing page |
+| Power BI Pro | 19.00 | per user per month | Power BI pricing page (Canada) |
+
+### 13.2 Annual run cost (CAD)
+
+| Cost item | A: F8 pay-as-you-go + Pro | B: F8 reserved + Pro | C: F64 reserved, free viewers | Formula |
+|---|---|---|---|---|
+| Capacity | 19,683.72 | 11,701.67 | 93,613.28 | • A: hourly price × capacity hours (730) × 12<br>• B, C: reserved monthly price × 12 |
+| Power BI licenses | 12,312.00 | 12,312.00 | 1,140.00 | (Users needing Pro − existing Pro licenses) × Pro price × 12<br>• A, B: 49 readers + 5 authors = 54<br>• C: 5 authors |
+| OneLake storage | 21.06 | 21.06 | 21.06 | Storage (50 GB, hot tier: data read daily) × price per GB per month × 12 |
+| Operations (0.4 FTE) | 40,000.00 | 40,000.00 | 40,000.00 | Assumption (case) |
+| **Total per year** | **72,016.78** | **64,034.73** | **134,774.34** | Sum of the rows above |
+| Cost per report reader per month | 122.48 | 108.90 | 229.21 | Total ÷ readers (49) ÷ 12 |
+
+*Drivers in 13.1.1, unit prices in 13.1.2.*
+
+*One-off costs: implementation 180,000 (fixed-price quote, fictitious) + training 10,000. Not included in the annual run cost (see the 3-year TCO in 13.3).*
+
+- **Range (option B):** 51,700 – 75,700 per year. Low: Pro licenses already included in the Microsoft agreement (−12,312). High: capacity resized to F16 reserved (+11,702)
+- **Confidence:** medium, because F8 sizing is not yet validated (M6) and Pro licensing in the current Microsoft agreement is unknown. Prices are list prices checked on 2026-11-29 and may change, review before any budget commitment
