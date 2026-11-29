@@ -25,11 +25,11 @@
 
 | Priority | Quality goal | Motivation | Target |
 |---|---|---|---|
-| 1 | Data freshness | Store managers review the previous day's results before opening | Previous day's data available before 8:00 a.m. on 95% of store opening days (Q3, Q4) |
-| 2 | Report responsiveness | Store managers have only a few minutes to check their report before opening | • Page fully rendered within 5 s, 98% of loads (Q1)<br>• Visuals refreshed within 5 s after a filter change, 98% of interactions (Q2) |
+| 1 | Data freshness | Store managers review the previous day's results before opening | Previous day's data available before 8:00 am ET on 95% of store opening days (Q3, Q4) |
+| 2 | Report responsiveness | Store managers have only a few minutes to check their report before opening | • Page fully rendered within 3 s, 98% of loads (Q1)<br>• Visuals refreshed within 3 s after a filter change, 98% of interactions (Q2) |
 | 3 | Personal data confidentiality | Loyalty program data is personal information protected under Québec's Law 25 | • 0 direct identifiers visible outside the authorized roles (Q7)<br>• 100% of loyalty data reads logged (Q8)<br>• 100% of exposure incidents handled and recorded (Q9) |
 | 4 | Mobile usability | Most store managers check their report on their mobile phone | • 100% of KPIs visible on a mobile phone screen without horizontal scrolling (Q5)<br>• 100% of filters usable by touch (Q6) |
-| 5 | Historical data completeness | Directors and analysts compare sales trends year over year | • 100% of days from the last 36 months available (Q10)<br>• 36-month reports rendered within 5 s, 98% of loads (Q1) |
+| 5 | Historical data completeness | Directors and analysts compare sales trends year over year | • 100% of days from the last 36 months available (Q10)<br>• 36-month reports rendered within 3 s, 98% of loads (Q1) |
 | 6 | Cost efficiency | The platform runs on an annual Fabric capacity budget capped by the organization | • Monthly Fabric cost within the monthly share of the approved annual budget, 12 months out of 12 (Q11)<br>• Alert sent when cost reaches 80% of that monthly share (Q11) |
 
 ### 1.3 Stakeholders
@@ -217,19 +217,16 @@ To be completed (ADR log, v0.2).
 
 ## 10. Quality requirements
 
-| # | Pillar | Scenario | Measure |
-|---|---|---|---|
-| Q1 | Performance efficiency | A user opens a report page on a mobile phone or desktop, for any period up to 36 months, with 50 to 55 users connected at the same time | All visuals on the page rendered within 5 s for 98% of page loads over each month |
-| Q2 | Performance efficiency | A user changes a filter on a report page, under the same conditions as Q1 | All visuals refreshed within 5 s for 98% of filter changes over each month |
-| Q3 | Reliability | On a store opening day, the nightly load brings in the previous day's sales and stock data | Previous day's data available in store reports before 8:00 a.m. on 95% of store opening days over each quarter |
-| Q4 | Operational excellence | The nightly load fails, or has not completed by 7:00 a.m. | Data team - operations alerted within 15 min for 100% of cases |
-| Q5 | Usability | A store manager opens the daily report on a mobile phone (375 px wide screen) | 100% of KPIs visible without horizontal scrolling or zooming |
-| Q6 | Usability | A store manager changes the store and date filters on the mobile report | • 100% of filters meet the minimum touch target size (44 × 44 px)<br>• Store and date changed in ≤ 3 taps |
-| Q7 | Security | A store manager or director queries or exports sales that include loyalty purchases | 0 direct identifiers (name, email, phone, loyalty card number) returned outside the Admin and Analyst roles |
-| Q8 | Security | Any user or process reads the loyalty tables | 100% of reads logged with user and timestamp. Logs kept 12 months |
-| Q9 | Security | Direct identifiers from loyalty data are exposed outside the authorized roles (report, export or shared file) | • Privacy officer alerted within 1 h of detection<br>• Exposure removed within 4 h<br>• Security impact on the organization assessed within 24 h<br>• 100% of incidents recorded in the incident register |
-| Q10 | Reliability | An analyst queries any day of the last 36 months | 100% of days present |
-| Q11 | Cost optimization | The platform runs at its normal monthly volume | • Monthly Fabric cost within the monthly share of the approved annual budget, 12 months out of 12<br>• Alert sent when cost reaches 80% of that monthly share |
+| # | Pillar | Scenario | Measure | Measured by |
+|---|---|---|---|---|
+| Q1 | Performance efficiency | A user opens a report page on a mobile phone or desktop, for any period up to 36 months, with up to 55 concurrent users | All visuals on the page rendered within 3 s (from page open to last visual rendered) for 98% of page loads over each month | Report performance telemetry before each report release and usage telemetry (page load duration per view) |
+| Q2 | Performance efficiency | A user changes a filter on a report page, under the same conditions as Q1 | All visuals refreshed within 3 s (from filter selection to last visual refreshed) for 98% of filter changes over each month | Report performance telemetry before each report release and monthly scripted performance test log |
+| Q3 | Reliability | On a store opening day, the nightly load brings in the previous day's sales and stock data | Previous day's data loaded in store reports before 8:00 am ET for all in-scope stores on 95% of store opening days over each quarter | Nightly load log (one row per run and store: start/end time, latest business date, rows received vs expected) |
+| Q4 | Operational excellence | The nightly load fails, or has not completed by 7:00 am ET | Data team - operations alerted within 15 min for 100% of cases | Nightly load log vs Alert history |
+| Q5 | Usability | A store manager opens the daily report on a mobile phone (375 px wide screen) | 100% of KPIs readable (≥ 9 px) without horizontal scrolling or zooming, vertical scrolling allowed | Mobile layout test checklist on a 375 px screen at each report release |
+| Q6 | Usability | A store manager changes the store and date filters on the mobile report | • 100% of filters meet the minimum touch target size (44 × 44 px)<br>• Store and date changed in ≤ 3 taps from anywhere on the report | Mobile layout test checklist (target sizes and tap count), at each report release |
+| Q7 | Security | A store manager or director queries or exports sales that include loyalty purchases | 0 direct identifiers (name, email, phone, loyalty card number) returned outside the Admin and Analyst roles | Access test log (one query and one export test per role) at each release |
+| Q8 | Security | Any user or process reads the loyalty tables | 100% of reads logged with user and timestamp. Logs kept 12 months | Audit log
 
 ## 11. Risks and technical debt
 
