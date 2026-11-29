@@ -165,7 +165,7 @@ flowchart LR
   pipeline -- "Reads loyalty members<br/>[Protocol to confirm]" --> crm
   pipeline -- "Reads promotions<br/>[SharePoint, XLSX]" --> xlsx
   pipeline -- "Writes raw tables<br/>[OneLake, Delta]" --> bronze
-  pipeline -- "Runs after ingestion" --> transform
+  pipeline -- "Runs after ingestion<br/>[Pipeline stored<br>procedure activity]" --> transform
   transform -- "Reads raw tables<br/>[SQL endpoint, T-SQL]" --> bronze
   transform -- "Writes cleaned tables<br/>[T-SQL]" --> silver
   transform -- "Writes curated tables<br/>[T-SQL]" --> gold
