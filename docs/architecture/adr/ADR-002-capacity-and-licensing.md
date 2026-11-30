@@ -10,13 +10,13 @@
 
 ## Context and problem
 
-The platform needs a Fabric capacity and a Power BI licensing model for 49 report readers and 5 authors (3 data team members and 2 analysts). A pilot (fictitious) shows the load fits on an F8, not yet validated (M6). The capacity runs 24/7 (nightly load, daytime reports). Below F64, every report reader needs a Power BI Pro license. From F64, readers can use a free license with the Viewer role. Authors always need Pro.
+The platform needs a Fabric capacity and a Power BI licensing model for 49 report readers and 5 authors (3 data team members and 2 analysts). A pilot (fictitious) shows the load fits on an F8, not yet validated in production. The capacity runs 24/7 (nightly load, daytime reports). Below F64, every report reader needs a Power BI Pro license. From F64, readers with a free license can view reports shared through the Power BI app. Authors always need Pro.
 
-**Decision drivers:** annual run cost (section 13), budget commitment (a reservation is billed for one year, even when paused), sizing uncertainty, number of readers, and Pro licenses possibly already included in the Microsoft agreement (unknown).
+**Decision drivers:** annual run cost (Section 13), budget commitment (a reservation is billed for one year, even when paused), sizing uncertainty, number of readers, and Pro licenses possibly already included in the Microsoft agreement (unknown).
 
 ## Options considered
 
-Annual run costs below come from section 13.2 (list prices, Canada Central, CAD, checked on 2026-11-29).
+Annual run costs below come from Section 13.2 (list prices, Canada Central, CAD, checked on 2026-11-29).
 
 ### Option A — F8 pay-as-you-go + Pro for all users
 
@@ -41,16 +41,16 @@ Capacity billed monthly under a one-year reservation, 5 Pro licenses for authors
 
 ## Decision
 
-**Option B, with a pay-as-you-go start.** The capacity runs on pay-as-you-go for the first 3 months until F8 sizing is confirmed with Capacity Metrics, then moves to a one-year F8 reservation. Option B has the lowest annual run cost for 49 readers (section 13.2), and the pay-as-you-go start avoids committing for a year to a size that is not yet validated (QR11).
+**Option B, with a pay-as-you-go start.** The capacity runs on pay-as-you-go for the first 3 months until F8 sizing is confirmed with Capacity Metrics, then moves to a one-year F8 reservation. Option B has the lowest annual run cost for 49 readers (Section 13.2), and the pay-as-you-go start avoids committing for a year to a size that is not yet validated (QR11).
 
 ## Consequences and trade-offs
 
 - **Easier:** the run cost is the lowest of the three options and is predictable once the reservation starts.
-- **Harder:** the pay-as-you-go start costs about 2,000 more over 3 months, and the reservation date must be planned and tracked.
+- **Harder:** the pay-as-you-go start costs 1,996 more over 3 months (included in the 3-year TCO, Section 13.3), and the reservation date must be planned and tracked.
 - **Accepted:** every report reader needs a Pro license. If the Microsoft agreement already includes Pro, the annual cost drops by 12,312.
 - **If the number of readers grows strongly:** option C becomes cheaper than option B from about 360 readers (Pro cost of B readers higher than the F64 capacity difference).
-- **If the load exceeds F8:** moving to an F16 reservation adds about 11,702 per year (section 13.2 range).
+- **If the load exceeds F8:** moving to an F16 reservation adds about 11,700 per year (Section 13.2 range).
 
 ## Confidence level
 
-**Medium -** Costs are well bounded, but F8 sizing is not validated and existing Pro licenses are unknown. Revisit this decision if Capacity Metrics shows the F8 is undersized, if the number of readers approaches 360, or if the capacity could be paused more than about 40% of the time (pay-as-you-go would then become cheaper).
+**Medium** — Costs are well bounded, but F8 sizing is not validated and existing Pro licenses are unknown. Revisit this decision if Capacity Metrics shows the F8 is undersized, if the number of readers approaches 360, or if the capacity could be paused more than about 40% of the time (pay-as-you-go would then become cheaper).
