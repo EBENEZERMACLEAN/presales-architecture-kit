@@ -1,14 +1,14 @@
-# Architecture document — Analytics platform (v0.1)
+# Architecture document — Analytics platform (v0.2)
 
-> Résumé (FR) : dossier d'architecture (gabarit arc42 allégé, diagrammes C4) d'une plateforme analytique pour un client fictif. Version 0.1 : objectifs, exigences de qualité, contraintes, contexte, principes et conteneurs. Données 100 % synthétiques, aucun élément tiré d'un mandat réel.
+> Résumé (FR) : dossier d'architecture (gabarit arc42 allégé, diagrammes C4) d'une plateforme analytique pour un client fictif. Version 0.1 : objectifs, exigences de qualité, contraintes, contexte, principes et conteneurs. Données 100 % synthétiques, aucun élément tiré d'un mandat réel.<br>Version 0.2 : décisions (ADR), risques, coûts et business case.
 
 | Field | Value |
 |---|---|
 | Status | Draft |
-| Version | 0.1 |
+| Version | 0.2 |
 | Client | Client Démo (fictitious) |
 | Author | Ebenezer MACLEAN |
-| Last updated | 2026-11-25 |
+| Last updated | 2026-11-29 |
 | Decision makers | CIO, Head of Analytics |
 | Templates | arc42 (lightweight) • C4 model • Azure Well-Architected Framework |
 
@@ -60,7 +60,7 @@
 
 ~~~mermaid
 ---
-title: "System context (C4 level 1) — Analytics platform — Client Démo (fictitious) — v0.1"
+title: "System context (C4 level 1) — Analytics platform — Client Démo (fictitious) — v0.2"
 ---
 flowchart LR
   manager["<b>Store manager</b><br/>[Person]<br/>Checks the previous day's<br/>sales and stock-outs"]
@@ -129,7 +129,7 @@ Assumptions: loyalty member data comes from an existing CRM (access protocol to 
 
 ~~~mermaid
 ---
-title: "Containers (C4 level 2) — Analytics platform — Client Démo (fictitious) — v0.1"
+title: "Containers (C4 level 2) — Analytics platform — Client Démo (fictitious) — v0.2"
 ---
 flowchart LR
   manager["Store manager<br/>[Person]"]
