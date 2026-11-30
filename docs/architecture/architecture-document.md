@@ -238,10 +238,10 @@ See P2 (section 4) and QR7 (section 10) for the rule itself.
 
 ## 9. Architecture decisions
 
-| ADR | Decision | Status |
-|---|---|---|
-| [ADR-001](adr/ADR-001-transformation-engine.md) | Transformation engine for the silver and gold layers | Accepted |
-| [ADR-002](adr/ADR-002-capacity-and-licensing.md) | Capacity size and Power BI licensing model | Proposed |
+| ADR | Decision | Status | Date |
+|---|---|---|---|
+| [ADR-001](adr/ADR-001-transformation-engine.md) | Transformation engine for the silver and gold layers | Accepted | 2026-11-29
+| [ADR-002](adr/ADR-002-capacity-and-licensing.md) | Capacity size and Power BI licensing model | Accepted | 2026-11-29
 
 
 ## 10. Quality requirements
@@ -256,18 +256,28 @@ See P2 (section 4) and QR7 (section 10) for the rule itself.
 | QR6 | Usability | A store manager changes the store and date filters on the mobile report | • 100% of filters meet the minimum touch target size (44 × 44 px)<br>• Store and date changed in ≤ 3 taps from anywhere on the report | Mobile layout test checklist (target sizes and tap count), at each report release |
 | QR7 | Security | A store manager, director or analyst queries or exports sales that include loyalty purchases | 0 direct identifiers (name, email, phone, loyalty card number) returned outside the Data Team | Access test log (one query and one export test per role) at each release |
 | QR8 | Security | Any user or process reads the loyalty tables | 100% of reads logged with user and timestamp. Logs kept 12 months | Audit log
-| QR9 | Security | Direct identifiers from loyalty data are exposed outside the authorized roles (report, export or shared file) | • Privacy officer alerted within 1 h of detection<br>• Exposure removed within 4 h<br>• Security impact on the organization assessed within 24 h<br>• 100% of incidents recorded in the incident register | Incident register (detection, alert, removal and assessment timestamps) |
+| QR9 | Security | Direct identifiers from loyalty data are exposed outside the authorized roles (report, export or shared file) | • Privacy officer alerted within 1 h of detection<br>• Exposure removed within 4 h<br>• Risk of serious injury to the individuals concerned assessed within 24 h<br>• If the risk of serious injury is confirmed: Québec's privacy regulator (CAI) and the individuals concerned notified promptly, target within 72 h of the assessment<br>• 100% of incidents recorded in the incident register | Incident register (detection, alert, removal, assessment and notification timestamps) |
 | QR10 | Reliability | An analyst queries any day of the last 36 months | 100% of days present | Daily data completeness check log (business dates present vs expected over 36 months) |
 | QR11 | Cost optimization | The platform runs at its normal monthly volume | • Fabric cost within the monthly share of the approved annual budget, 12 months out of 12<br>• Alert sent when cost reaches 80% of that monthly share | Monthly cost report vs budget, and alert history |
 
 ## 11. Risks and technical debt
 
-To be completed (v0.2).
+| # | Risk or technical debt | Probability | Impact | Mitigation | Owner |
+|---|---|---|---|---|---|
+| R1 | CRM integration protocol unknown (assumption in section 3). Loyalty data could be late or need a different ingestion pattern | Medium | High | Confirm the protocol with the CRM vendor during discovery. Plan a file export fallback | Solution architect |
+| R2 | F8 sizing not validated (pilot only). The capacity could be undersized and throttle reports or nightly loads | Medium | Medium | Pay-as-you-go for the first 3 months, load measured with Capacity Metrics, reservation only after validation (ADR-002) | Data platform lead |
+| R3 | On-premises data gateway hosted by the client's IT. A gateway outage stops the ERP load and breaks QR3 | Medium | High | Gateway cluster with 2 nodes, alert on gateway status, support agreement with client IT | Client IT infrastructure manager |
+| R4 | Saved hours not reallocated. Benefits in 13.3 would not be realized (at 50% reallocation, payback rises to about 5 years) | Medium | High | Business commitment on time reallocation before go-live. Compilation time measured at 3 and 6 months (13.3) | Business sponsor |
+| R5 | Purview Audit (Standard) keeps audit logs for 180 days, QR8 requires 12 months | High | Medium | Audit (Premium) retention policy (licensing to confirm) or export of audit logs to client storage through the Office 365 Management Activity API | Security and compliance officer |
+| R6 | Row-level security depends on Entra ID groups maintained by Infrastructure (8.2). A missing or outdated membership gives a wrong access | Medium | High | Data quality checks in the nightly load (store without manager, unknown user), quarterly access review, joiner and mover process agreed with Infrastructure | Infrastructure manager |
+| R7 | Existing Power BI Pro licenses unknown. The annual run cost could be overstated by 12,312 | Medium | Medium | Confirm the Microsoft agreement content before budget approval | Budget owner |
+| R8 | Technical debt: transformations written in T-SQL are tied to the Fabric warehouse (ADR-001) | Low | Medium | Logic kept in versioned SQL scripts, decision documented in ADR-001, revisited if the platform changes | Data team lead |
 
 ## 12. Glossary
 
 | Term | Definition |
 |---|---|
+| CAI | Commission d'accès à l'information du Québec, the regulator to notify of any confidentiality incident that presents a risk of serious injury (Law 25) |
 | CRM | Customer relationship management system. Here, the existing system that holds loyalty members' data |
 | Direct identifier | Data that identifies a loyalty member on its own: name, email, phone or loyalty card number |
 | Store opening day | Any day the stores are open, weekends included (assumption to be confirmed) |
