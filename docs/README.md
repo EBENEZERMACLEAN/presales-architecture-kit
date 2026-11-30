@@ -1,3 +1,3 @@
 # docs
 
-- [Architecture document v0.1](architecture/architecture-document.md) — arc42 (lightweight), C4 context and containers. Synthetic case, fictitious client.
+- [Architecture document](architecture/architecture-document.md) — arc42 (lightweight), C4 context and containers, ADRs, risks, cost estimate and business case. Synthetic case, fictitious client.
